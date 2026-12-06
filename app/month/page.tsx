@@ -8,7 +8,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 import {
   accrualDays,
   accrualStartDay,
@@ -53,26 +52,35 @@ export default function MonthPage() {
     <div className="flex flex-col gap-4">
       <h1 className="text-xl font-semibold">{formatMonthTitle(now)}</h1>
 
-      <Card>
+      <Card
+        className={cn(
+          "text-white shadow-lg ring-0",
+          remaining >= 0
+            ? "bg-gradient-to-br from-emerald-500 to-teal-600 shadow-emerald-600/25"
+            : "bg-gradient-to-br from-red-500 to-rose-600 shadow-red-600/25"
+        )}
+      >
         <CardHeader className="pb-2">
-          <CardDescription>Осталось на месяц</CardDescription>
-          <CardTitle
-            className={cn(
-              "text-4xl tabular-nums",
-              remaining >= 0 ? "text-emerald-600" : "text-red-600"
-            )}
-          >
+          <CardDescription className="text-white/80">
+            Осталось на месяц
+          </CardDescription>
+          <CardTitle className="text-4xl tabular-nums text-white">
             {formatMoney(remaining)}
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
-          <Progress value={progress} />
-          <div className="flex justify-between text-sm text-muted-foreground">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/25">
+            <div
+              className="h-full rounded-full bg-white transition-all"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+          <div className="flex justify-between text-sm text-white/80">
             <span>Потрачено: {formatMoney(spent)}</span>
             <span>Бюджет: {formatMoney(budget)}</span>
           </div>
           {settings.carryOver && (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-white/70">
               Включён перенос: {carry >= 0 ? "+" : ""}
               {formatMoney(carry)} с прошлых месяцев.
             </p>

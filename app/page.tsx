@@ -14,13 +14,13 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Progress } from "@/components/ui/progress";
 import {
   availableToday,
   monthLimit,
   spentInMonth,
   spentOnDate,
   toISODate,
+  totalMonthBudget,
 } from "@/lib/calc";
 import { formatDateLong, formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -65,6 +65,8 @@ export default function TodayPage() {
     settings.createdAt
   );
   const limitMonth = monthLimit(settings, now.getFullYear(), now.getMonth());
+  const budgetMonth = totalMonthBudget(settings, data.expenses, now);
+  const remainingMonth = budgetMonth - spentMonth;
   const todayExpenses = data.expenses.filter((e) => e.date === todayISO);
 
   // Бюджет на начало дня = доступно сейчас + уже потраченное сегодня
@@ -92,26 +94,52 @@ export default function TodayPage() {
         Сегодня, {formatDateLong(todayISO)}
       </h1>
 
-      <Card>
+      <Card
+        className={cn(
+          "text-white shadow-lg ring-0",
+          available >= 0
+            ? "bg-gradient-to-br from-emerald-500 to-teal-600 shadow-emerald-600/25"
+            : "bg-gradient-to-br from-red-500 to-rose-600 shadow-red-600/25"
+        )}
+      >
         <CardHeader className="pb-2">
-          <CardDescription>Доступно сегодня</CardDescription>
-          <CardTitle
-            className={cn(
-              "text-4xl tabular-nums",
-              available >= 0 ? "text-emerald-600" : "text-red-600"
-            )}
-          >
+          <CardDescription className="text-white/80">
+            Доступно сегодня
+          </CardDescription>
+          <CardTitle className="text-4xl tabular-nums text-white">
             {formatMoney(available)}
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
-          <Progress value={progress} />
-          <div className="flex justify-between text-sm text-muted-foreground">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/25">
+            <div
+              className="h-full rounded-full bg-white transition-all"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+          <div className="flex flex-col gap-1 text-sm text-white/80">
             <span>Потрачено сегодня: {formatMoney(spentToday)}</span>
             <span>
-              Месяц: {formatMoney(spentMonth)} / {formatMoney(limitMonth)}
+              Месяц: {formatMoney(spentMonth)} из {formatMoney(limitMonth)}
             </span>
           </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="pb-2">
+          <CardDescription>Осталось на месяц</CardDescription>
+          <CardTitle
+            className={cn(
+              "text-3xl tabular-nums",
+              remainingMonth >= 0 ? "text-emerald-600" : "text-red-600"
+            )}
+          >
+            {formatMoney(remainingMonth)}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="text-sm text-muted-foreground">
+          из бюджета {formatMoney(budgetMonth)}
         </CardContent>
       </Card>
 
@@ -154,7 +182,7 @@ export default function TodayPage() {
                 onChange={(e) => setComment(e.target.value)}
               />
             </div>
-            <Button type="submit" className="w-full">
+            <Button type="submit" size="lg" className="w-full">
               Добавить
             </Button>
           </form>
